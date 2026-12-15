@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Confab: talk to your coding agents on Windows</title>
+    <meta
+      name="description"
+      content="Local, offline dictation for Windows, with spoken replies from your coding agent when you ask for them. Free and open source."
+    />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14162b" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e6e8f6" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Confab" />
+    <meta property="og:description" content="Talk to your coding agents. They talk back." />
+    <meta property="og:url" content="https://swapnilakale.github.io/confab-site/" />
+    <meta property="og:image" content="https://swapnilakale.github.io/confab-site/img/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@SKaleworks" />
+    <link rel="icon" href="favicon.ico" />
+    <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/site.css" />
+    <script type="module" src="js/site.js"></script>
+  </head>
+  <body class="home">
+    <a class="skip" href="#details">Skip the demonstration</a>
+
+    <header class="bar">
+      <a class="brand" href="./">
+        <img src="img/confab-icon.png" alt="" width="36" height="36" />
+        <span>Confab</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#try">Try the keys</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/SwapnilAKale/Confab">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="stage" id="stage">
+        <div class="pin" aria-hidden="true">
+          <canvas id="scene"></canvas>
+          <!-- Shown only when 3D is not available. -->
+          <svg class="still" viewBox="0 0 100 160">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="0" y2="160" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ffba3d" />
+                <stop offset="1" stop-color="#ff6261" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M18 12h64M18 148h64M50 12v20c0 12-14 10-14 18s30 8 30 18-34 8-34 18 34 8 34 18-16 8-16 18v26"
+              fill="none"
+              stroke="url(#g)"
+              stroke-width="13"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <section class="hero" data-scene="hero">
+          <div class="copy">
+            <h1 id="headline" aria-label="Talk to your coding agents. They talk back.">
+              <span aria-hidden="true">Talk to your coding agents.</span>
+              <span aria-hidden="true">They talk back.</span>
+            </h1>
+            <p class="lead">
+              Local, offline dictation for Windows, with spoken replies from your coding agent when
+              you ask for them.
+            </p>
+            <p class="get">
+              <a class="button" href="https://github.com/SwapnilAKale/Confab/releases/latest"
+                >Download for Windows</a
+              >
+            </p>
+            <p class="small">
+              Free and open source. Windows 10 (version 1809 or later) or Windows 11, 64-bit.
+            </p>
+          </div>
+        </section>
+
+        <section class="beat" data-scene="speak">
+          <div class="copy">
+            <h2>Press a shortcut and say it.</h2>
+            <p>
+              This is <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>7</kbd>, dictation with talk-back. Wait
+              for the beep and the badge, speak, then press again.
+            </p>
+          </div>
+        </section>
+
+        <section class="beat" data-scene="paste">
+          <div class="copy">
+            <h2>Your words land where you were typing.</h2>
+            <p>
+              Confab never presses Enter on a dictation, so you review it first. In terminal windows
+              the text goes to the clipboard instead.
+            </p>
+          </div>
+        </section>
+
+        <section class="beat" data-scene="reply">
+          <div class="copy">
+            <h2>Then your agent answers out loud.</h2>
+            <p>
+              Confab reads the opening of the reply, up to three sentences, or all of it if you
+              prefer. Code, file paths and links are never read out.
+            </p>
+          </div>
+        </section>
+
+        <section class="try" id="try" data-scene="try">
+          <div class="copy">
+            <h2>Try the keys.</h2>
+            <p class="small">
+              Pick one<span class="desk">, or press the real shortcut</span>. This is a demonstration: the page never uses
+              your microphone or camera.
+            </p>
+            <ul class="modes">
+              <li>
+                <button type="button" data-mode="dictate" aria-pressed="false">
+                  <span class="name">Dictate</span>
+                  <span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>8</kbd></span>
+                </button>
+                <p>
+                  Press, speak, press again. The text is pasted into the box you were typing in. It
+                  works in any app.
+                </p>
+              </li>
+              <li>
+                <button type="button" data-mode="talkback" aria-pressed="false">
+                  <span class="name">Talk-back</span>
+                  <span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>7</kbd></span>
+                </button>
+                <p>
+                  The same, and the agent’s reply to that message is read aloud. Everything else
+                  stays silent.
+                </p>
+              </li>
+              <li>
+                <button type="button" data-mode="voice" aria-pressed="false">
+                  <span class="name">Voice mode</span>
+                  <span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>6</kbd></span>
+                </button>
+                <p>
+                  Hands-free. What you say is sent when you pause, the reply is read aloud, and you
+                  interrupt it just by speaking.
+                </p>
+              </li>
+              <li>
+                <button type="button" data-mode="camera" aria-pressed="false">
+                  <span class="name">Camera mode</span>
+                  <span class="keys"><span class="note">tick it in the tray</span></span>
+                </button>
+                <p>
+                  Confab pastes what you say only while you face the screen and speak. Other voices
+                  and videos are ignored.
+                </p>
+              </li>
+            </ul>
+            <p class="vh" id="status" role="status"></p>
+          </div>
+        </section>
+
+        <button class="pause" id="pause" type="button"><span>Pause motion</span></button>
+      </div>
+
+      <div id="details" tabindex="-1">
+        <section class="private">
+          <div class="wrap">
+            <h2>No audio, video frames or text leave your PC.</h2>
+            <div class="cols">
+              <p>
+                Speech recognition, speech synthesis and camera tracking all run locally. The camera
+                runs only while a session is active, never in the background.
+              </p>
+              <p>
+                By default Confab checks GitHub once a day for a newer release. It fetches only a
+                static version file and sends no user or machine data. Untick
+                <strong>Check for updates</strong> in the tray menu to stay completely offline after
+                setup.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="agents">
+          <div class="wrap">
+            <h2>Dictation works in every app. Talk-back works with your agent.</h2>
+            <ul class="names">
+              <li>Claude Code</li>
+              <li>Codex</li>
+              <li>Cursor</li>
+              <li>Antigravity</li>
+            </ul>
+            <p>
+              Other agents with lifecycle hooks work too: see
+              <a href="https://github.com/SwapnilAKale/Confab/blob/main/docs/SUPPORTED_AGENTS.md"
+                >supported agents</a
+              >. You can connect
+              <a href="https://github.com/SwapnilAKale/Confab/blob/main/docs/CUSTOM_AGENTS.md"
+                >your own agent</a
+              >
+              through a small HTTP call.
+            </p>
+          </div>
+        </section>
+
+        <section class="install" id="install">
+          <div class="wrap">
+            <h2>Install it in a few minutes.</h2>
+            <ol>
+              <li>
+                <h3>Download and unzip</h3>
+                <p>
+                  Get <code>Confab-v….zip</code> from the
+                  <a href="https://github.com/SwapnilAKale/Confab/releases/latest">latest release</a
+                  >, unzip it and open the folder.
+                </p>
+              </li>
+              <li>
+                <h3>Run setup</h3>
+                <p>
+                  Double-click <code>setup.cmd</code>. It downloads the speech and camera models,
+                  about 1 GB, and checks every file.
+                </p>
+              </li>
+              <li>
+                <h3>Connect your agents</h3>
+                <p>
+                  Setup finds the coding agents on your PC and offers to connect each one. Confab
+                  then waits in the taskbar tray.
+                </p>
+              </li>
+            </ol>
+
+            <div class="cols need">
+              <div>
+                <h3>What you need</h3>
+                <p>
+                  Windows 10 (version 1809 or later) or Windows 11, 64-bit. About 3 GB of free disk
+                  space during setup, 1.2 GB once installed. A microphone, speakers, and an internet
+                  connection for setup. No administrator rights.
+                </p>
+              </div>
+              <div>
+                <h3>If Smart App Control is on</h3>
+                <p>
+                  Confab is not code-signed yet, so Windows’ Smart App Control may block one of the
+                  speech engine’s files. If that happens, <strong>Diagnose…</strong> in the tray
+                  menu names the file. Confab never changes this setting for you.
+                </p>
+              </div>
+            </div>
+
+            <p class="get">
+              <a class="button" href="https://github.com/SwapnilAKale/Confab/releases/latest"
+                >Download for Windows</a
+              >
+              <a class="quiet" href="https://github.com/SwapnilAKale/Confab#readme"
+                >Read the full guide</a
+              >
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>Confab is made by Swapnil Kale and released under the MIT licence.</p>
+        <ul>
+          <li><a href="https://github.com/SwapnilAKale/Confab">GitHub</a></li>
+          <li><a href="https://x.com/SKaleworks">X</a></li>
+          <li><a href="https://www.youtube.com/@SKaeWorks">YouTube</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
