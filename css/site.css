@@ -627,6 +627,10 @@ footer ul {
   font-size: 0.9375rem;
 }
 
+.whole {
+  white-space: nowrap;
+}
+
 .letter main {
   max-width: 46rem;
   margin: 0 auto;
@@ -638,6 +642,13 @@ footer ul {
   font-size: clamp(2.3rem, 6vw, 4.25rem);
   line-height: 1.02;
   text-wrap: balance;
+}
+
+/* Keeps "speech-to-text" on one line on the narrowest phones. */
+@media (max-width: 389px) {
+  .letter h1 {
+    font-size: 10vw;
+  }
 }
 
 .letter h1 + p {
