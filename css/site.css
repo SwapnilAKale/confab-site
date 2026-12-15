@@ -619,6 +619,14 @@ footer ul {
   position: static;
 }
 
+.notice {
+  max-width: 46rem;
+  margin: 1.5rem auto 0;
+  padding-inline: var(--gutter);
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
 .letter main {
   max-width: 46rem;
   margin: 0 auto;
