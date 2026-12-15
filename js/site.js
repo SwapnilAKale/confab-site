@@ -12,7 +12,7 @@ const smooth = (x) => x * x * (3 - 2 * x);
 
 let scene;
 try {
-  const { ConfabScene } = await import('./scene.js');
+  const { ConfabScene } = await import('./scene.js?v=3');
   root.classList.add('gl');
   scene = new ConfabScene(canvas);
 } catch (error) {
@@ -198,6 +198,7 @@ new IntersectionObserver(
 addEventListener(
   'scroll',
   () => {
+    if (!hold) root.classList.remove('over-logo');
     if (mode && parts.try.getBoundingClientRect().top > innerHeight * 0.6) {
       mode = null;
       for (const b of buttons) {
@@ -219,9 +220,81 @@ addEventListener(
   { passive: true }
 );
 
+/* The big cursor can be held and spun. Everything around it keeps working as usual. */
+
+const TURN = 0.009; // radians for each pixel dragged
+const FASTEST = 22;
+let hold = null;
+
+const onLogo = (e, slack) =>
+  scene && !paused && !e.target.closest?.('a, button') && scene.onCursor(e.clientX, e.clientY, slack);
+
+function letGo(e) {
+  if (!hold || e.pointerId !== hold.id) return;
+  // held still before letting go: it stays where it is
+  if (e.type === 'pointercancel' || e.timeStamp - hold.at > 90) scene.spinSpeed.set(0, 0);
+  hold = null;
+  scene.held = false;
+  root.classList.remove('holding');
+  wake();
+}
+
+addEventListener('pointerdown', (e) => {
+  if (hold || e.button !== 0 || !onLogo(e, e.pointerType === 'touch' ? 14 : 4)) return;
+  hold = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp };
+  scene.held = true;
+  scene.spinSpeed.set(0, 0);
+  root.classList.add('holding');
+});
+
+addEventListener('pointermove', (e) => {
+  if (!hold) {
+    if (e.pointerType !== 'touch') root.classList.toggle('over-logo', !!onLogo(e, 4));
+    return;
+  }
+  if (e.pointerId !== hold.id) return;
+  const across = (e.clientX - hold.x) * TURN;
+  const down = (e.clientY - hold.y) * TURN;
+  const dt = Math.max(0.004, (e.timeStamp - hold.at) / 1000);
+  scene.turn(across, down);
+  const speed = scene.spinSpeed;
+  const mix = 1 - Math.exp(-dt / 0.04);
+  speed.set(speed.x + (across / dt - speed.x) * mix, speed.y + (down / dt - speed.y) * mix);
+  if (speed.length() > FASTEST) speed.multiplyScalar(FASTEST / speed.length());
+  Object.assign(hold, { x: e.clientX, y: e.clientY, at: e.timeStamp });
+  wake();
+});
+
+addEventListener('pointerup', letGo);
+addEventListener('pointercancel', letGo);
+
+// Dragging the cursor must not select the words next to it.
+addEventListener('mousedown', (e) => hold && e.preventDefault());
+
+// On touch screens a sideways drag spins it, and an up or down swipe still scrolls the page.
+let touch = null;
+parts.hero.addEventListener(
+  'touchstart',
+  (e) => {
+    touch = { x: e.touches[0].clientX, y: e.touches[0].clientY, spins: null };
+  },
+  { passive: true }
+);
+parts.hero.addEventListener(
+  'touchmove',
+  (e) => {
+    if (!hold || !touch) return;
+    touch.spins ??=
+      Math.abs(e.touches[0].clientX - touch.x) >= Math.abs(e.touches[0].clientY - touch.y);
+    if (touch.spins && e.cancelable) e.preventDefault();
+  },
+  { passive: false }
+);
+
 const pause = document.getElementById('pause');
 pause.addEventListener('click', () => {
   paused = !paused;
+  root.classList.remove('over-logo');
   pause.firstElementChild.textContent = paused ? 'Resume motion' : 'Pause motion';
   pause.classList.toggle('stopped', paused);
   wake();

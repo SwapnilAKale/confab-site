@@ -272,6 +272,19 @@ kbd {
   width: min(31rem, 40vw);
 }
 
+/* The big cursor can be held and spun (js/site.js). */
+.over-logo .stage section,
+.over-logo .stage section * {
+  cursor: grab;
+}
+
+.holding,
+.holding * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .hero {
   display: flex;
   align-items: center;
@@ -638,16 +651,66 @@ footer ul {
   font-size: 1.125rem;
 }
 
-.letter h1 {
-  font-size: clamp(2.3rem, 6vw, 4.25rem);
-  line-height: 1.02;
-  text-wrap: balance;
+/* The heading is justified by the letters themselves: each line has its own width setting, so
+   both edges line up without holes between words. Sizes follow the column (cqi), so it always fits. */
+.letter main {
+  container-type: inline-size;
 }
 
-/* Keeps "speech-to-text" on one line on the narrowest phones. */
-@media (max-width: 389px) {
+.letter h1 {
+  font-size: 7.65cqi;
+  line-height: 1.06;
+  white-space: nowrap;
+}
+
+.letter h1 > span {
+  display: inline;
+  margin: 0;
+}
+
+.letter h1 .narrow {
+  display: none;
+}
+
+.w1 {
+  font-stretch: 98.6%;
+}
+
+.w2 {
+  font-stretch: 88.5%;
+}
+
+.w3 {
+  font-stretch: 96.6%;
+}
+
+@media (max-width: 600px) {
   .letter h1 {
-    font-size: 10vw;
+    font-size: 9.4cqi;
+  }
+
+  .letter h1 .narrow {
+    display: inline;
+  }
+
+  .letter h1 .wide {
+    display: none;
+  }
+
+  .n1 {
+    font-stretch: 87.2%;
+  }
+
+  .n2 {
+    font-stretch: 111.6%;
+  }
+
+  .n3 {
+    font-stretch: 104.6%;
+  }
+
+  .n4 {
+    font-stretch: 112.6%;
   }
 }
 

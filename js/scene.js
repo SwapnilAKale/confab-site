@@ -191,6 +191,9 @@ export class ConfabScene {
     this.light();
     this.laptop();
     this.cursor();
+    this.spin = this.caret.quaternion.clone(); // how far the visitor has turned the cursor
+    this.spinSpeed = new T.Vector2(); // radians a second, across and down
+    this.held = false;
     this.waves();
     this.setTheme('dark');
     this.resize();
@@ -453,6 +456,7 @@ export class ConfabScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.tall ? 2 : 1.75));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    this.unitPx = 0;
   }
 
   caretLocal(px, out) {
@@ -491,6 +495,46 @@ export class ConfabScene {
       cx: this.tall ? 0.5 : 0.7,
       cy: this.tall ? (name === 'try' ? 0.24 : 0.28) : 0.5
     };
+  }
+
+  // Is this point of the window on the big cursor? Only true in the opening shot.
+  onCursor(x, y, slack = 0) {
+    if (!(this.back < 0.3)) return false;
+    const box = this.canvas.getBoundingClientRect();
+    const at = (px, py, pz = 0) => {
+      const p = this.caret.localToWorld(new T.Vector3(px, py, pz)).project(this.camera);
+      return [box.left + ((p.x + 1) / 2) * this.vw, box.top + ((1 - p.y) / 2) * this.vh];
+    };
+    const perUnit = Math.hypot(...at(0, 0.45).map((v, i) => v - at(0, -0.45)[i])) / 0.9;
+    this.unitPx = Math.max(this.unitPx ?? 0, perUnit);
+    const parts = [
+      [at(-0.2, 0.45), at(0.2, 0.45), 0.06],
+      [at(-0.2, -0.45), at(0.2, -0.45), 0.06],
+      [at(0, 0.45), at(0, -0.45), 0.11]
+    ];
+    return parts.some(([a, b, r]) => {
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const k = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1));
+      return Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k) < r * this.unitPx + slack;
+    });
+  }
+
+  // Turn the big cursor as seen from the camera: across and down, in radians.
+  turn(across, down) {
+    const angle = Math.hypot(across, down);
+    if (!angle) return;
+    const axis = new T.Vector3(down / angle, across / angle, 0).applyQuaternion(this.camera.quaternion);
+    this.spin.premultiply(this.spin.clone().setFromAxisAngle(axis, angle)).normalize();
+  }
+
+  // After letting go: keep turning, slow down, stop.
+  coast(dt) {
+    const speed = this.spinSpeed.length();
+    if (this.held || !speed) return;
+    this.turn(this.spinSpeed.x * dt, this.spinSpeed.y * dt);
+    const next = Math.max(0, speed * Math.exp(-dt * 0.8) - dt * 0.25);
+    this.spinSpeed.multiplyScalar(next / speed);
   }
 
   drawWave(w, amount, reach = 1) {
@@ -584,6 +628,16 @@ export class ConfabScene {
       lerp(-0.42 + this.drift.x * 0.45, 0, back),
       0
     );
+    this.back = back;
+    if (still || back >= 1) this.spinSpeed.set(0, 0);
+    if (back >= 1) this.spin.set(0, 0, 0, 1);
+    this.coast(dt);
+    if (this.spin.w < 1) {
+      // it faces front again by the time it is the cursor on the laptop
+      const lid = this.lid.getWorldQuaternion(this.spin.clone());
+      const turned = this.spin.clone().set(0, 0, 0, 1).slerp(this.spin, 1 - smooth(back));
+      this.caret.quaternion.premultiply(lid.clone().invert().multiply(turned).multiply(lid));
+    }
     this.caret.position.z = lerp(0.1, 0.035, back);
     this.halo.position.set(this.caret.position.x, this.caret.position.y, 0.026);
     this.halo.material.opacity = lerp(this.theme === 'dark' ? 0.8 : 0.45, 0, smooth(clamp(back * 2)));
